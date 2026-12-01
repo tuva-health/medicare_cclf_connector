@@ -24,6 +24,17 @@ with diagnois_pivot as (
             , quote_identifiers=false
           ) }}
     from {{ ref('int_diagnosis_deduped') }}
+    /*
+        CCLF4 CLM_PROD_TYPE_CD (IP v43 Table 17) is 'D' for the principal
+        (sequence 1) and other diagnoses, 'E' for an external cause
+        (accident) code and '1' for the first external cause code.
+        CLM_VAL_SQNC_NUM counts within each product type, so an external
+        cause code can share a sequence number with a 'D' row, and pivoting
+        both would put it in that diagnosis position, the principal one
+        included. The diagnosis positions come from the 'D' rows only; the
+        Input Layer has no external cause field.
+    */
+    where upper(trim(clm_prod_type_cd)) = 'D'
     group by
           cur_clm_uniq_id
         , bene_mbi_id
