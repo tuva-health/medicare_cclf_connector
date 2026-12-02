@@ -125,6 +125,25 @@ before they reach the Tuva Input Layer:
     groups and joins on raw source values (`PRVDR_OSCAR_NUM` joins the Part A files),
     and nulls would not match in those joins.
 
+## 🩺 Part A diagnosis codes
+
+CCLF4 delivers each diagnosis of a Part A claim as a row with a product type
+(`CLM_PROD_TYPE_CD`) and a sequence number (`CLM_VAL_SQNC_NUM`). The CCLF Information
+Packet (v43, Table 17) lists three product types: `D` (other diagnosis code), `E`
+(accident diagnosis code, i.e. an external cause code) and `1` (first diagnosis E code).
+The principal diagnosis is the `D` row with the lowest sequence number.
+
+- **Only `D` rows fill `diagnosis_code_1-25` and `diagnosis_poa_1-25`.** The Input Layer
+  has no external cause field, so `E` and `1` rows are not carried.
+- **The `D` rows are numbered 1, 2, 3, ... in sequence order.** The Information Packet
+  does not say whether the sequence counts within each product type or across all of
+  them. The IDR claim product table that CCLF4 is drawn from is keyed on both product
+  type and sequence number (`v2_mdcr_clm_prod` in CMS's
+  [BFD mock IDR schema](https://github.com/CMSgov/beneficiary-fhir-data/blob/91b06f99b981cb14f8a4770c882f43ffa7b67f23/apps/bfd-pipeline-idr/mock-idr.sql#L424-L441)),
+  which allows a separate count per type but does not settle it. Renumbering gives
+  the same positions either way: with one shared sequence, `D`/1, `D`/2, `E`/3, `D`/4
+  fill positions 1-3 rather than 1, 2 and 4.
+
 ## 🪪 Eligibility (without `cms_alr_connector`)
 
 The CCLF Information Packet does not define an eligibility model, and enrollment comes from
