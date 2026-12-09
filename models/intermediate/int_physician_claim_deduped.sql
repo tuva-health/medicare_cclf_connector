@@ -197,7 +197,6 @@ with sort_adjusted_claims as (
         , case
             when cast(dgns_prcdr_icd_ind as {{ dbt.type_string() }} ) = '0' then 'icd-10-cm'
             when cast(dgns_prcdr_icd_ind as {{ dbt.type_string() }} ) = '9' then 'icd-9-cm'
-            else cast(dgns_prcdr_icd_ind as {{ dbt.type_string() }} )
           end as diagnosis_code_type
         , clm_dgns_1_cd as diagnosis_code_1
         , clm_dgns_2_cd as diagnosis_code_2
