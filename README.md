@@ -124,6 +124,10 @@ before they reach the Tuva Input Layer:
   - The staging and intermediate models keep `~` as delivered. The related-claims logic
     groups and joins on raw source values (`PRVDR_OSCAR_NUM` joins the Part A files),
     and nulls would not match in those joins.
+- **`U` in `DGNS_PRCDR_ICD_IND` → null code type.** The ICD version indicator is `0`
+  (ICD-10) or `9` (ICD-9), and `U` stands for "any value other than '9' or '0' in the
+  source data" (v43, Tables 16-18). `diagnosis_code_type` and `procedure_code_type` are
+  null when the indicator is anything but `0` or `9`.
 
 ## 🩺 Part A diagnosis codes
 

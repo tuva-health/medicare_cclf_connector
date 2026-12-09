@@ -451,7 +451,6 @@ with sort_adjusted_claims as (
         , case
             when cast(diagnosis_icd_ind as {{ dbt.type_string() }} ) = '0' then 'icd-10-cm'
             when cast(diagnosis_icd_ind as {{ dbt.type_string() }} ) = '9' then 'icd-9-cm'
-            else cast(diagnosis_icd_ind as {{ dbt.type_string() }} )
           end as diagnosis_code_type
         , diagnosis_code_1
         , diagnosis_code_2
@@ -506,7 +505,6 @@ with sort_adjusted_claims as (
         , case
             when cast(procedure_icd_ind as {{ dbt.type_string() }} ) = '0' then 'icd-10-pcs'
             when cast(procedure_icd_ind as {{ dbt.type_string() }} ) = '9' then 'icd-9-pcs'
-            else cast(procedure_icd_ind as {{ dbt.type_string() }} )
           end as procedure_code_type
         , procedure_code_1
         , procedure_code_2
