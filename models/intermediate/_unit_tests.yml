@@ -2605,7 +2605,8 @@ unit_tests:
       CCLF3 DGNS_PRCDR_ICD_IND marks the claim's procedure codes as ICD-10 ('0') or ICD-9
       ('9'). Those are ICD procedure codes, so procedure_code_type must be icd-10-pcs or
       icd-9-pcs, the values the Tuva input layer accepts; icd-10-cm and icd-9-cm are the
-      diagnosis code systems.
+      diagnosis code systems. 'U' (any other value in the source data, IP v43 Tables 16
+      and 17) is not a code system, so diagnosis_code_type and procedure_code_type are null.
     model: int_institutional_claim_deduped
     given:
       - input: ref('int_institutional_claim_adr')
@@ -2643,6 +2644,9 @@ unit_tests:
           union all
           select
               '22222', 'MBI-1', 'MBI-1', '2014-11-10', '2014-11-10', '1', '1', 5000.00, '01', '0470', '76543', '60', '1000000001', cast(null as varchar), '1000000002', '1000000003', '0', '2014-12-13', '1', '1', '1', '9', 9000.00, '76543', cast(null as varchar), 'file_old.csv', cast('2014-12-20' as date), 1
+          union all
+          select
+              '33333', 'MBI-1', 'MBI-1', '2025-10-06', '2025-10-06', '1', '1', 5000.00, '01', '0470', '76543', '60', '1000000001', cast(null as varchar), '1000000002', '1000000003', '0', '2025-11-08', '1', '1', '1', 'U', 9000.00, '76543', cast(null as varchar), 'file_dec.csv', cast('2025-12-20' as date), 1
       - input: ref('int_revenue_center_deduped')
         format: sql
         rows: |
@@ -2667,14 +2671,17 @@ unit_tests:
           union all
           select
               '22222', 'MBI-1', '76543', '2014-11-10', '2014-11-10', '1', '2014-11-10', '2014-11-10', cast(null as varchar), '0001', '1', '5000.00', cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar)
+          union all
+          select
+              '33333', 'MBI-1', '76543', '2025-10-06', '2025-10-06', '1', '2025-10-06', '2025-10-06', cast(null as varchar), '0001', '1', '5000.00', cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar)
       - input: ref('int_diagnosis_pivot')
         format: sql
         rows: |
           select
-              cast(null as varchar) as cur_clm_uniq_id
-            , cast(null as varchar) as current_bene_mbi_id
-            , cast(null as varchar) as dgns_prcdr_icd_ind
-            , cast(null as varchar) as diagnosis_code_1
+              '33333' as cur_clm_uniq_id
+            , 'MBI-1' as current_bene_mbi_id
+            , 'U' as dgns_prcdr_icd_ind
+            , 'I5023' as diagnosis_code_1
             , cast(null as varchar) as diagnosis_code_2
             , cast(null as varchar) as diagnosis_code_3
             , cast(null as varchar) as diagnosis_code_4
@@ -2724,7 +2731,6 @@ unit_tests:
             , cast(null as varchar) as diagnosis_poa_23
             , cast(null as varchar) as diagnosis_poa_24
             , cast(null as varchar) as diagnosis_poa_25
-          where 1 = 0
       - input: ref('int_procedure_pivot')
         format: sql
         rows: |
@@ -2785,10 +2791,14 @@ unit_tests:
           union all
           select
               '22222', 'MBI-1', '9', '4701', cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), '2014-11-10', cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar)
+          union all
+          select
+              '33333', 'MBI-1', 'U', '0DTJ4ZZ', cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), '2025-10-06', cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar), cast(null as varchar)
     expect:
       rows:
-        - {claim_id: '11111', procedure_code_type: 'icd-10-pcs', procedure_code_1: '0DTJ4ZZ'}
-        - {claim_id: '22222', procedure_code_type: 'icd-9-pcs', procedure_code_1: '4701'}
+        - {claim_id: '11111', diagnosis_code_type: null, procedure_code_type: 'icd-10-pcs', procedure_code_1: '0DTJ4ZZ'}
+        - {claim_id: '22222', diagnosis_code_type: null, procedure_code_type: 'icd-9-pcs', procedure_code_1: '4701'}
+        - {claim_id: '33333', diagnosis_code_type: null, procedure_code_type: null, procedure_code_1: '0DTJ4ZZ'}
 
   - name: int_institutional_claim_deduped_drg_code_null_without_drg
     description: >
@@ -3886,6 +3896,62 @@ unit_tests:
               null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
               null, null, null, null, 1, 'medicare cclf', 'phys_dec.csv', '2025-12-08',
               '2672b49251f58f2cf927b0ee9b179c21'
+
+  - name: int_physician_claim_deduped_diagnosis_code_type_null_for_unknown_icd_ind
+    description: >
+      CCLF5 DGNS_PRCDR_ICD_IND is '9' (ICD-9), '0' (ICD-10) or 'U', any other value in the
+      source data (IP v43 Table 18). 'U' is not a code system, so diagnosis_code_type is null
+      rather than 'U'; the Tuva input layer accepts only icd-10-cm and icd-9-cm.
+    model: int_physician_claim_deduped
+    given:
+      - input: ref('int_physician_claim_adr')
+        format: sql
+        rows: |
+          select
+              'PHY-U' as cur_clm_uniq_id
+            , '1' as clm_line_num
+            , 'MBI-1' as bene_mbi_id
+            , 'MBI-1' as current_bene_mbi_id
+            , '2025-08-11' as clm_from_dt
+            , '2025-08-11' as clm_thru_dt
+            , '11' as clm_pos_cd
+            , '2025-08-11' as clm_line_from_dt
+            , '2025-08-11' as clm_line_thru_dt
+            , '99214' as clm_line_hcpcs_cd
+            , 101.40 as clm_line_cvrd_pd_amt
+            , 'TIN-1' as clm_rndrg_prvdr_tax_num
+            , '1999900081' as rndrg_prvdr_npi_num
+            , '0' as clm_adjsmt_type_cd
+            , '2025-08-20' as clm_efctv_dt
+            , 'CTRL-PHY-1' as clm_cntl_num
+            , 129.40 as clm_line_alowd_chrg_amt
+            , '1' as clm_line_srvc_unit_qty
+            , '11' as clm_prvdr_spclty_cd
+            , '71' as clm_type_cd
+            , null as hcpcs_1_mdfr_cd
+            , null as hcpcs_2_mdfr_cd
+            , null as hcpcs_3_mdfr_cd
+            , null as hcpcs_4_mdfr_cd
+            , null as hcpcs_5_mdfr_cd
+            , 'I10' as clm_dgns_1_cd
+            , null as clm_dgns_2_cd
+            , null as clm_dgns_3_cd
+            , null as clm_dgns_4_cd
+            , null as clm_dgns_5_cd
+            , null as clm_dgns_6_cd
+            , null as clm_dgns_7_cd
+            , null as clm_dgns_8_cd
+            , 'U' as dgns_prcdr_icd_ind
+            , null as clm_dgns_9_cd
+            , null as clm_dgns_10_cd
+            , null as clm_dgns_11_cd
+            , null as clm_dgns_12_cd
+            , 'phys_sep.csv' as file_name
+            , cast('2025-09-08' as date) as file_date
+            , 1 as final_action_flag
+    expect:
+      rows:
+        - {claim_id: 'PHY-U', diagnosis_code_type: null, diagnosis_code_1: 'I10'}
 
   - name: int_dme_claim_deduped_final_claim_carries_own_amounts
     description: >
