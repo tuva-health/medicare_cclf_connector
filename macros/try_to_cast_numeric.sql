@@ -5,13 +5,13 @@
 
 {%- macro try_to_cast_numeric(column_name) -%}
 
-    {{ dbt.safe_cast(clean_source_value(column_name), dbt.type_numeric()) }}
+    {{ dbt.safe_cast(medicare_cclf_connector.clean_source_value(column_name), dbt.type_numeric()) }}
 
 {%- endmacro -%}
 
 {%- macro try_to_cast_int(column_name) -%}
 
-    {{ dbt.safe_cast(clean_source_value(column_name), dbt.type_int()) }}
+    {{ dbt.safe_cast(medicare_cclf_connector.clean_source_value(column_name), dbt.type_int()) }}
 
 {%- endmacro -%}
 
@@ -23,23 +23,23 @@
 
 {%- macro try_to_cast_fraction(column_name) -%}
 
-    {{ dbt.safe_cast(clean_source_value(column_name), fraction_type()) }}
+    {{ dbt.safe_cast(medicare_cclf_connector.clean_source_value(column_name), medicare_cclf_connector.fraction_type()) }}
 
 {%- endmacro -%}
 
 {%- macro fraction_type() -%}
 
-    {{ return(adapter.dispatch('fraction_type')()) }}
+    {{ return(adapter.dispatch('cclf_fraction_type', 'medicare_cclf_connector')()) }}
 
 {%- endmacro -%}
 
-{%- macro default__fraction_type() -%}
+{%- macro default__cclf_fraction_type() -%}
 
     numeric(38,10)
 
 {%- endmacro -%}
 
-{%- macro bigquery__fraction_type() -%}
+{%- macro bigquery__cclf_fraction_type() -%}
 
     bignumeric
 
