@@ -3,9 +3,9 @@ name = "medicare-cclf-connector"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
-    "dbt-core==1.10.20",
+    "dbt-core==1.11.17",
 ]
 
 # One extra per warehouse that CI proves (ci.yml, ci-all-warehouses.yml).
@@ -17,5 +17,5 @@ duckdb = [
     "duckdb==1.4.3",
 ]
 snowflake = [
-    "dbt-snowflake==1.10.7",
+    "dbt-snowflake==1.12.6",
 ]
