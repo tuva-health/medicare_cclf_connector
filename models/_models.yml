@@ -113,15 +113,17 @@ models:
                 min_value: 0
               config:
                 severity: warn
-      - name: paid_reduced_by
+      - name: x_paid_reduced_by
         description: >
-          Amount the Medicare fee-for-service payment was reduced by under the
-          Population-Based Payment (PBP / AIPBP) benefit enhancement
-          (CLM_PBP_RDCTN_AMT from the CCLFA / CCLFB demonstration code files).
-          Populated on claim line 1 for institutional claims and on each claim
-          line for professional claims. Null when the claim has no
-          demonstration code record. Always a positive amount in CMS files, so
-          paid_amount + paid_reduced_by restores the pre-reduction payment.
+          Extension column. Amount the Medicare fee-for-service payment was
+          reduced by under the Population-Based Payment (PBP / AIPBP) benefit
+          enhancement (CLM_PBP_RDCTN_AMT from the CCLFA / CCLFB demonstration
+          code files). Populated on claim line 1 for institutional claims and
+          on each claim line for professional claims. Null when the claim has
+          no demonstration code record. Always a positive amount in CMS files,
+          so paid_amount + coalesce(x_paid_reduced_by, 0) restores the
+          pre-reduction payment. The x_ prefix makes Tuva Core pass it through
+          to core.medical_claim; it is not part of the Input Layer contract.
 
   - name: pharmacy_claim
     description: Claim line level pharmacy data.

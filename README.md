@@ -71,6 +71,15 @@ Where the IP leaves a choice open, the rule below is marked as our choice.
   when the amount did not change, negative when it was reduced). A cancellation that
   matches no claim adds no claim, and a cancelled line is never counted: an original that
   shares its effective date with its cancellation is removed with it, not kept in full.
+- **Population-Based Payment reduction (extension column).** For an ACO paid prospectively
+  under Population-Based Payment, CMS reduces the fee-for-service payment on each claim and
+  reports the reduction as `CLM_PBP_RDCTN_AMT` in the CCLFA (Part A, per claim) and CCLFB
+  (Part B, per claim line) files. `paid_amount` is the payment after the reduction. The
+  connector publishes the reduction as the extension column `x_paid_reduced_by`, which
+  Tuva Core passes through to `core.medical_claim`. It is not part of the Tuva Input Layer
+  contract because only CMS data carries it. A Part A amount sits on claim line 1, a Part B
+  amount on its own line, and claims with no CCLFA or CCLFB record get null, so the
+  pre-reduction payment is `paid_amount + coalesce(x_paid_reduced_by, 0)`.
 - **Limitation: missing originals.** The connector can tell that a natural-key group has no
   original claim, or holds a cancellation that matches nothing, but not that the original is
   missing from the files altogether. A corrected thru date moves the adjustment to a new
