@@ -47,7 +47,7 @@ select
     , copayment_amount
     , deductible_amount
     , total_cost_amount
-    , paid_reduced_by
+    , paid_reduced_by as x_paid_reduced_by
     , diagnosis_code_type
     {%- for i in range(1, 26) %}
     , {{ cclf_placeholder_to_null('diagnosis_code_' ~ i) }} as diagnosis_code_{{ i }}
